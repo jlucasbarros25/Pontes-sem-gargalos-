@@ -1,0 +1,2475 @@
+/* =============================================================
+   ESTILO DA PÁGINA
+   =============================================================
+   Organização:
+     1. Variáveis (cores, sombras, curvas de animação)
+     2. Base
+     3. Topo (hero)
+     4. Layout principal
+     5. Lista de pontes
+     6. Detalhes da ponte
+     7. Cartões dos pontos críticos
+     8. Rotas alternativas
+     9. Mensagens de "sem dados"
+    10. Rodapé
+    11. Animações
+    12. Celular
+    13. Movimento reduzido (acessibilidade)
+    14. Representação ilustrativa da ponte
+    15. Resumo por nível
+    16. Efeitos nos cartões
+    17. Rotas: trajeto animado
+    18. Filtro por nível (v0.2)
+    19. Tela inicial: radar e movimento reduzido do topo
+    20. Animações da área de detalhes
+   ============================================================= */
+
+
+/* ---------- 1. Variáveis ---------- */
+:root {
+  /* Superfícies e texto */
+  --fundo: #f3f6fa;
+  --superficie: #ffffff;
+  --texto: #0f1f33;
+  --texto-suave: #55657a;
+  --texto-fraco: #8696ab;
+  --borda: #e3e9f1;
+  --borda-forte: #d3dde9;
+
+  /* Marca */
+  --marinho: #06182b;
+  --marinho-2: #0b2a45;
+  --ciano: #22d3ee;
+  --azul: #2563eb;
+  --azul-claro: #eef5ff;
+
+  /* Níveis de congestionamento (RN03) */
+  --baixo: #10b981;
+  --baixo-texto: #047857;
+  --baixo-fundo: #ecfdf5;
+  --medio: #f59e0b;
+  --medio-texto: #b45309;
+  --medio-fundo: #fffbeb;
+  --alto: #f43f5e;
+  --alto-texto: #be123c;
+  --alto-fundo: #fff1f2;
+
+  /* Sombras */
+  --sombra-1: 0 1px 2px rgba(15, 31, 51, 0.05), 0 1px 3px rgba(15, 31, 51, 0.04);
+  --sombra-2: 0 12px 32px -14px rgba(15, 31, 51, 0.22);
+  --sombra-painel: 0 1px 2px rgba(15, 31, 51, 0.04), 0 20px 48px -24px rgba(15, 31, 51, 0.25);
+
+  /* Curvas de animação */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+
+  --raio: 20px;
+}
+
+
+/* ---------- 2. Base ---------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Nunito", "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.icone {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+
+/* Texto lido só por leitores de tela */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+
+/* ---------- 3. Topo (hero) ----------
+   Camadas, de trás para frente:
+     .hero-fundo:    manchas de luz, grade, "chão" em perspectiva, luz do mouse, granulado
+     .barra:         logo e selos
+     .hero-conteudo: texto e desenho da ponte com o tráfego
+     .ondas:         rio na parte de baixo */
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  padding: 18px 24px 170px;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
+    linear-gradient(180deg, #040c18 0%, #061a30 55%, #0a2742 100%);
+}
+
+.hero-fundo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Manchas de luz que se movem devagar ("aurora") */
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.aurora-1 {
+  top: -220px;
+  right: -60px;
+  width: 640px;
+  height: 640px;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.30) 0%, transparent 62%);
+  animation: aurora-1 18s var(--ease-in-out) infinite alternate;
+}
+
+.aurora-2 {
+  bottom: -320px;
+  left: -200px;
+  width: 760px;
+  height: 760px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.38) 0%, transparent 62%);
+  animation: aurora-2 22s var(--ease-in-out) infinite alternate;
+}
+
+/* Quadriculado fino no alto */
+.hero-grade {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 20%, #000 10%, transparent 70%);
+  mask-image: radial-gradient(ellipse 70% 55% at 50% 20%, #000 10%, transparent 70%);
+}
+
+/* "Chão" em perspectiva com linhas vindo na nossa direção */
+.hero-piso {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 58%;
+  overflow: hidden;
+  perspective: 380px;
+  perspective-origin: 50% 0%;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 10%, transparent 85%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 10%, transparent 85%);
+}
+
+.piso-plano {
+  position: absolute;
+  left: -60%;
+  right: -60%;
+  bottom: 0;
+  height: 260%;
+  transform: rotateX(76deg);
+  transform-origin: 50% 100%;
+  overflow: hidden;
+}
+
+.piso-linhas {
+  position: absolute;
+  inset: -64px 0 0 0;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.30) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.30) 1.5px, transparent 1.5px);
+  background-size: 64px 64px;
+  animation: piso 2.6s linear infinite;
+  will-change: transform;
+}
+
+/* Luz que acompanha o mouse (posição vem do animacoes.js) */
+.hero-luz {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 700px;
+  height: 700px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.13) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 500ms ease;
+  will-change: transform;
+}
+
+.hero.com-mouse .hero-luz {
+  opacity: 1;
+}
+
+/* Granulado bem leve: tira o aspecto "chapado" dos degradês */
+.hero-ruido {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Barra do topo */
+.barra {
+  position: relative;
+  max-width: 1140px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: descer 800ms var(--ease-out) both;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.marca strong {
+  font-weight: 800;
+}
+
+.marca-icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, rgba(103, 232, 249, 0.16), rgba(129, 140, 248, 0.12));
+  border: 1px solid rgba(103, 232, 249, 0.25);
+  box-shadow: 0 0 24px -6px rgba(34, 211, 238, 0.6);
+}
+
+.marca-icone svg {
+  width: 24px;
+}
+
+.barra-direita {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: rgba(226, 240, 255, 0.85);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.pilula-ponto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 10px #fbbf24;
+}
+
+.pilula-versao {
+  color: #a5f3fc;
+  border-color: rgba(103, 232, 249, 0.3);
+  background: rgba(34, 211, 238, 0.08);
+}
+
+/* Conteúdo do topo */
+.hero-conteudo {
+  position: relative;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding-top: 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  gap: 48px;
+  align-items: center;
+  will-change: transform, opacity;
+}
+
+/* Cada item do texto entra um depois do outro */
+.hero-texto > * {
+  animation: subir 800ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 90ms + 150ms);
+}
+
+.hero h1 {
+  animation: none; /* no título, quem anima são as palavras */
+}
+
+.sobretitulo {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #67e8f9;
+}
+
+.hero h1 {
+  margin: 20px 0 22px;
+  font-size: clamp(2.7rem, 5.6vw, 4.6rem);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.linha {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Palavras do título: saem do desfoque e sobem */
+.palavra {
+  display: inline-block;
+  padding-bottom: 0.06em; /* espaço para o "g" não ser cortado */
+  animation: revelar 1100ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 130ms + 150ms);
+}
+
+/* "Sem Gargalos" em ciano */
+.destaque {
+  color: #67e8f9;
+}
+
+.subtitulo {
+  margin: 0;
+  max-width: 540px;
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: rgba(226, 240, 255, 0.72);
+}
+
+/* Botões */
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 34px;
+}
+
+.botao-principal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 22px 15px 24px;
+  border-radius: 14px;
+  overflow: hidden;
+  isolation: isolate;
+  font-weight: 700;
+  color: #04121f;
+  text-decoration: none;
+  background: #67e8f9;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 14px 36px -12px rgba(56, 189, 248, 0.75),
+    0 0 0 1px rgba(103, 232, 249, 0.4);
+  transform: translate(var(--mx, 0px), var(--my, 0px));
+  transition:
+    transform 300ms var(--ease-out),
+    box-shadow 300ms ease;
+}
+
+.botao-seta {
+  font-size: 1.1rem;
+  transition: transform 300ms var(--ease-out);
+}
+
+.botao-principal:active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 6px 18px -10px rgba(56, 189, 248, 0.75),
+    0 0 0 1px rgba(103, 232, 249, 0.4);
+}
+
+.botao-secundario {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 20px;
+  border-radius: 14px;
+  font-weight: 600;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.botao-secundario:active {
+  transform: scale(0.97);
+}
+
+.botao-secundario .barras {
+  color: #fb7185;
+}
+
+/* Números gerais */
+.estatisticas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 560px;
+  margin: 38px 0 0;
+}
+
+.estatistica {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 15px;
+  border-radius: 18px;
+  overflow: hidden;
+  isolation: isolate;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* Luz que segue o mouse dentro do cartão */
+.estatistica::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(160px circle at var(--x, 50%) var(--y, 50%), rgba(103, 232, 249, 0.14), transparent 70%);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.estatistica-icone {
+  order: -2;
+  width: 18px;
+  height: 18px;
+  margin-bottom: 12px;
+  color: #67e8f9;
+}
+
+.estatistica dd {
+  order: -1; /* o número aparece em cima do texto */
+  margin: 0;
+  font-size: 2.3rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.estatistica dt {
+  margin-top: 2px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(226, 240, 255, 0.62);
+}
+
+/* Aviso de dados simulados (RN07) */
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 560px;
+  margin: 20px 0 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  color: rgba(226, 240, 255, 0.8);
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.10), rgba(251, 191, 36, 0.02));
+  border: 1px solid rgba(251, 191, 36, 0.22);
+}
+
+.aviso .icone {
+  margin-top: 3px;
+  font-size: 1.1rem;
+  color: #fbbf24;
+}
+
+.aviso strong {
+  color: #fff;
+}
+
+/* Desenho da ponte: um "painel" de vidro que inclina com o mouse */
+.hero-arte {
+  perspective: 1200px;
+  animation: surgir 1100ms var(--ease-out) both;
+  animation-delay: 250ms;
+}
+
+.palco {
+  position: relative;
+  padding: 52px 26px 22px;
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 60%, rgba(34, 211, 238, 0.10), transparent 70%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015));
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 50px 100px -40px rgba(0, 0, 0, 0.7),
+    0 0 80px -30px rgba(34, 211, 238, 0.35);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 800ms var(--ease-out);
+}
+
+.hud-topo {
+  position: absolute;
+  top: 18px;
+  left: 26px;
+  right: 26px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(165, 243, 252, 0.7);
+  animation: aparecer 600ms var(--ease-out) 1.8s both;
+}
+
+.palco-cena {
+  position: relative;
+  transform: translateZ(50px); /* o desenho "sai" do painel ao inclinar */
+}
+
+.ponte-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 16px rgba(34, 211, 238, 0.45));
+}
+
+/* Cada traço da ponte é "desenhado" na tela */
+.traco {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: desenhar 1400ms var(--ease-in-out) both;
+}
+
+.pilar {
+  animation-delay: 300ms;
+  animation-duration: 600ms;
+}
+
+.tabuleiro {
+  animation-delay: 400ms;
+}
+
+.arco {
+  animation-delay: 700ms;
+  animation-duration: 1600ms;
+}
+
+.pendural {
+  animation-duration: 500ms;
+  animation-delay: calc(1400ms + var(--i) * 80ms);
+}
+
+/* Pulso de luz que corre pelo arco */
+.pulso {
+  stroke: #ecfeff;
+  stroke-width: 3.5;
+  stroke-dasharray: 0.06 2;
+  stroke-dashoffset: 0.06;
+  opacity: 0;
+  animation: pulso 4.2s var(--ease-in-out) 2.4s infinite;
+}
+
+.pulso-2 {
+  stroke: #cffafe;
+  animation-delay: 4.5s;
+}
+
+/* Carros (canvas por cima do desenho) */
+.trafego {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Etiqueta "Gargalo · exemplo" em cima do ponto vermelho */
+.hud-gargalo {
+  position: absolute;
+  left: 75.83%;   /* 455 de 600 */
+  top: 50.24%;    /* 105.5 de 210 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  animation: aparecer-cima 700ms var(--ease-out) 3s both;
+}
+
+.hud-gargalo-texto {
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #fecdd3;
+  background: rgba(76, 5, 25, 0.55);
+  border: 1px solid rgba(251, 113, 133, 0.5);
+  box-shadow: 0 0 20px -4px rgba(244, 63, 94, 0.6);
+}
+
+.hud-gargalo-linha {
+  width: 1px;
+  height: 30px;
+  background: linear-gradient(rgba(251, 113, 133, 0.9), rgba(251, 113, 133, 0));
+}
+
+/* Legenda das cores do tráfego */
+.hud-legenda {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(226, 240, 255, 0.65);
+  animation: aparecer 600ms var(--ease-out) 2.6s both;
+}
+
+.hud-legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hud-legenda span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cor-legenda);
+  box-shadow: 0 0 10px var(--cor-legenda);
+}
+
+.hud-legenda li:nth-child(1) { --cor-legenda: #67e8f9; }
+.hud-legenda li:nth-child(2) { --cor-legenda: #fbbf24; }
+.hud-legenda li:nth-child(3) { --cor-legenda: #fb7185; }
+
+/* Ondas do rio */
+.ondas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 90px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.onda {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  fill: var(--fundo);
+  animation: mar 26s linear infinite;
+}
+
+.onda-tras {
+  opacity: 0.35;
+  bottom: 10px;
+  animation-duration: 38s;
+  animation-direction: reverse;
+}
+
+/* Efeitos de passar o mouse no topo (só em computador) */
+@media (hover: hover) and (pointer: fine) {
+  .botao-principal:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 18px 48px -10px rgba(56, 189, 248, 0.95),
+      0 0 0 1px rgba(103, 232, 249, 0.6);
+  }
+
+  .botao-principal:hover .botao-seta {
+    transform: translateX(4px);
+  }
+
+  .botao-secundario:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(251, 113, 133, 0.5);
+  }
+
+  .estatistica:hover::after {
+    opacity: 1;
+  }
+}
+
+@keyframes aurora-1 {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(-140px, 90px) scale(1.15); }
+}
+
+@keyframes aurora-2 {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(180px, -60px) scale(1.1); }
+}
+
+@keyframes piso {
+  from { transform: translateY(0); }
+  to   { transform: translateY(64px); }
+}
+
+@keyframes descer {
+  from { opacity: 0; transform: translateY(-14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes revelar {
+  from { opacity: 0; transform: translateY(0.3em) scale(0.97); filter: blur(14px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes aparecer {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes aparecer-cima {
+  from { opacity: 0; transform: translate(-50%, -80%); }
+  to   { opacity: 1; transform: translate(-50%, -100%); }
+}
+
+@keyframes pulso {
+  0%   { stroke-dashoffset: 0.06; opacity: 0; }
+  10%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { stroke-dashoffset: -1; opacity: 0; }
+}
+
+
+/* ---------- 4. Layout principal ---------- */
+.conteudo {
+  position: relative;
+  z-index: 2;
+  max-width: 1140px;
+  margin: -70px auto 0;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.painel {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-painel);
+}
+
+.painel-pontes {
+  position: sticky;
+  top: 20px;
+  padding: 22px 16px 16px;
+}
+
+.painel-cabecalho {
+  padding: 0 8px 12px;
+}
+
+.painel h2 {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.dica {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--texto-suave);
+}
+
+
+/* ---------- 5. Lista de pontes ---------- */
+.lista-pontes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lista-pontes li {
+  animation: subir 500ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 60ms + 350ms);
+}
+
+.botao-ponte {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 14px 14px 14px 20px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 140ms var(--ease-out);
+}
+
+/* Barrinha colorida que aparece na ponte escolhida */
+.botao-ponte::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 16px;
+  bottom: 16px;
+  width: 4px;
+  border-radius: 4px;
+  background: linear-gradient(var(--ciano), var(--azul));
+  transform: scaleY(0);
+  transition: transform 300ms var(--ease-out);
+}
+
+.botao-ponte:active {
+  transform: scale(0.98);
+}
+
+.botao-ponte.ativo {
+  background: var(--azul-claro);
+  border-color: #cfe1fb;
+}
+
+.botao-ponte.ativo::before {
+  transform: scaleY(1);
+}
+
+.nome-ponte {
+  grid-column: 1;
+  font-weight: 700;
+}
+
+.regiao-ponte,
+.qtd-pontos {
+  grid-column: 1;
+  font-size: 0.83rem;
+  color: var(--texto-suave);
+}
+
+.qtd-pontos {
+  color: var(--texto-fraco);
+}
+
+/* Quadradinho com as barras do nível mais alto da ponte */
+.indicador {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+  transition: transform 300ms var(--ease-out);
+}
+
+.botao-ponte.ativo .indicador {
+  transform: scale(1.06);
+}
+
+.indicador .barras {
+  height: 16px;
+}
+
+.indicador .barras i {
+  width: 4px;
+}
+
+
+/* ---------- Cores de cada nível (usadas em vários lugares) ---------- */
+[data-nivel="baixo"] {
+  --cor: var(--baixo);
+  --cor-texto: var(--baixo-texto);
+  --cor-fundo: var(--baixo-fundo);
+}
+
+[data-nivel="medio"] {
+  --cor: var(--medio);
+  --cor-texto: var(--medio-texto);
+  --cor-fundo: var(--medio-fundo);
+}
+
+[data-nivel="alto"] {
+  --cor: var(--alto);
+  --cor-texto: var(--alto-texto);
+  --cor-fundo: var(--alto-fundo);
+}
+
+[data-nivel="nenhum"] {
+  --cor: var(--texto-fraco);
+  --cor-texto: var(--texto-fraco);
+  --cor-fundo: #f1f5f9;
+}
+
+/* Barras de nível: 1 cheia = baixo, 2 = médio, 3 = alto */
+.barras {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.barras i {
+  display: block;
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.22;
+}
+
+.barras i:nth-child(1) { height: 40%; }
+.barras i:nth-child(2) { height: 70%; }
+.barras i:nth-child(3) { height: 100%; }
+
+[data-nivel="baixo"] .barras i:nth-child(-n+1),
+[data-nivel="medio"] .barras i:nth-child(-n+2),
+[data-nivel="alto"] .barras i:nth-child(-n+3) {
+  opacity: 1;
+}
+
+
+/* ---------- 6. Detalhes da ponte ---------- */
+.painel-detalhes {
+  padding: 32px;
+  min-height: 460px;
+}
+
+/* Tela antes de escolher uma ponte */
+.estado-inicial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 396px;
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+.estado-icone {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 18px;
+  border-radius: 28px;
+  color: var(--azul);
+  background: linear-gradient(145deg, #ecfeff, #e0ecff);
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.10);
+  animation: flutuar 5s var(--ease-in-out) infinite;
+}
+
+.estado-icone svg {
+  width: 52px;
+}
+
+.estado-titulo {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--texto);
+}
+
+.estado-inicial p:last-child {
+  max-width: 340px;
+  margin: 0;
+}
+
+/* Conteúdo da ponte escolhida: entra suavemente */
+.detalhes-conteudo {
+  animation: surgir 350ms var(--ease-out) both;
+}
+
+.rotulo {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--azul);
+}
+
+.detalhes-topo h2 {
+  margin: 6px 0 10px;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+}
+
+.regiao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+  background: #f1f5fa;
+}
+
+.descricao-ponte {
+  margin: 14px 0 0;
+  max-width: 620px;
+  color: var(--texto-suave);
+}
+
+/* Resumo: quantos pontos em cada nível */
+.resumo-niveis {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+}
+
+.resumo-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+}
+
+.resumo-item strong {
+  font-weight: 800;
+}
+
+.resumo-item.zerado {
+  color: var(--texto-fraco);
+  background: #f5f7fa;
+}
+
+.resumo-item.zerado .barras i {
+  opacity: 0.22;
+}
+
+.painel-detalhes h3 {
+  margin: 28px 0 14px;
+  padding-top: 24px;
+  border-top: 1px solid var(--borda);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+
+/* ---------- 7. Cartões dos pontos críticos ---------- */
+.lista-pontos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cartao-ponto {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 20px 18px 24px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  box-shadow: var(--sombra-1);
+  animation: subir 450ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 70ms + 100ms);
+  transition: box-shadow 250ms ease, border-color 250ms ease;
+}
+
+/* Faixa colorida do nível na lateral do cartão */
+.cartao-ponto::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--cor);
+}
+
+.cabecalho-ponto {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cabecalho-ponto h4 {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* Etiqueta do nível: cor + barras + texto escrito (não depende só da cor) */
+.nivel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+}
+
+.info-ponto {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 16px;
+}
+
+.info-ponto div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+}
+
+.info-ponto dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 1.55em;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--texto-fraco);
+}
+
+.info-ponto dd {
+  margin: 0;
+}
+
+
+/* ---------- 8. Rotas alternativas ---------- */
+.botao-rotas {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1d4ed8;
+  background: #f4f8ff;
+  border: 1px solid #d6e4fb;
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.botao-rotas:active {
+  transform: scale(0.97);
+}
+
+.botao-rotas[aria-expanded="true"] {
+  background: #e9f1ff;
+  border-color: #bfd5fa;
+}
+
+.contagem {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--azul);
+}
+
+.seta {
+  transition: transform 300ms var(--ease-in-out);
+}
+
+.botao-rotas[aria-expanded="true"] .seta {
+  transform: rotate(180deg);
+}
+
+/* Área que abre e fecha (técnica: anima a altura com grid) */
+.area-rotas {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ease-in-out);
+}
+
+.area-rotas.aberta {
+  grid-template-rows: 1fr;
+}
+
+.area-rotas-interna {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.area-rotas-conteudo {
+  padding-top: 14px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 220ms ease,
+    transform 320ms var(--ease-in-out);
+}
+
+.area-rotas.aberta .area-rotas-conteudo {
+  opacity: 1;
+  transform: none;
+}
+
+.lista-rotas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rota {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f8fbff, #f3f7fd);
+  border: 1px solid #e2eaf6;
+}
+
+/* Origem ---- destino */
+.trajeto {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.trajeto-ponto {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.trajeto-ponto::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2.5px solid var(--azul);
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.trajeto-ponto.destino::before {
+  background: var(--azul);
+}
+
+.trajeto-linha {
+  flex: 0 1 56px;
+  min-width: 20px;
+  border-top: 2px dashed #a9c3ea;
+}
+
+.rota-descricao {
+  margin: 8px 0 0;
+  font-size: 0.92rem;
+  color: var(--texto-suave);
+}
+
+
+/* ---------- 9. Mensagens de "sem dados" (RF07 / RNF06) ---------- */
+.mensagem-vazia {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  color: var(--texto-suave);
+  background: #f7f9fc;
+  border: 1px dashed var(--borda-forte);
+}
+
+.mensagem-vazia .icone {
+  font-size: 1.1rem;
+  color: var(--texto-fraco);
+}
+
+.mensagem-grande {
+  padding: 22px;
+  font-size: 1rem;
+}
+
+.mensagem-grande .icone {
+  font-size: 1.5rem;
+  color: var(--baixo);
+}
+
+
+/* ---------- 10. Rodapé ---------- */
+.rodape {
+  max-width: 1140px;
+  margin: 48px auto 0;
+  padding: 24px 24px 40px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--texto-fraco);
+}
+
+.rodape p {
+  margin: 2px 0;
+}
+
+
+/* ---------- Efeitos de passar o mouse (só em computador) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .botao-ponte:hover {
+    background: #f5f8fc;
+    border-color: var(--borda);
+  }
+
+  .botao-ponte.ativo:hover {
+    background: var(--azul-claro);
+    border-color: #cfe1fb;
+  }
+
+  .cartao-ponto:hover {
+    border-color: var(--borda-forte);
+    box-shadow: var(--sombra-2);
+  }
+
+  .botao-rotas:hover {
+    background: #e9f1ff;
+    border-color: #bfd5fa;
+  }
+}
+
+
+/* ---------- 11. Animações ---------- */
+
+/* Sobe um pouquinho enquanto aparece */
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Aparece com um leve zoom */
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Desenha a linha do começo ao fim */
+@keyframes desenhar {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Movimento contínuo das ondas */
+@keyframes mar {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Ícone "flutuando" na tela inicial */
+@keyframes flutuar {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+
+/* ---------- 12. Celular e telas menores ---------- */
+@media (max-width: 900px) {
+  .hero {
+    padding: 14px 16px 140px;
+  }
+
+  .hero-conteudo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+    padding-top: 44px;
+  }
+
+  .hero-arte {
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .hero-piso {
+    height: 40%;
+  }
+
+  .conteudo {
+    grid-template-columns: minmax(0, 1fr); /* minmax(0, ...) impede o carrossel de alargar a coluna */
+    margin-top: -60px;
+    padding: 0 16px;
+    gap: 16px;
+  }
+
+  .painel-pontes {
+    position: static;
+    padding: 20px 0 14px;
+  }
+
+  .painel-cabecalho {
+    padding: 0 20px 12px;
+  }
+
+  /* Lista de pontes vira um "carrossel" que rola para os lados */
+  .lista-pontes {
+    flex-direction: row;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 20px;
+    padding: 4px 20px 10px;
+    scrollbar-width: thin;
+  }
+
+  .lista-pontes li {
+    flex: 0 0 250px;
+    scroll-snap-align: start;
+  }
+
+  .botao-ponte {
+    height: 100%;
+    border-color: var(--borda);
+  }
+
+  .painel-detalhes {
+    padding: 24px 20px;
+    min-height: 0;
+  }
+
+  .estado-inicial {
+    min-height: 280px;
+  }
+}
+
+@media (max-width: 560px) {
+  .estatisticas {
+    gap: 8px;
+  }
+
+  .estatistica {
+    padding: 13px 12px 12px;
+    border-radius: 14px;
+  }
+
+  .estatistica dd {
+    font-size: 1.7rem;
+  }
+
+  .estatistica dt {
+    font-size: 0.72rem;
+    line-height: 1.3;
+  }
+
+  .pilula-versao {
+    display: none;
+  }
+
+  .marca-nome {
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+
+  .marca-icone {
+    width: 32px;
+    height: 32px;
+  }
+
+  .pilula {
+    padding: 5px 9px;
+    font-size: 0.62rem;
+    white-space: nowrap;
+  }
+
+  .acoes > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .palco {
+    padding: 44px 14px 16px;
+    border-radius: 22px;
+  }
+
+  .hud-topo {
+    left: 14px;
+    right: 14px;
+    justify-content: center;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  /* Na tela pequena fica só o aviso "Ilustração · tráfego simulado" (RN07) */
+  .hud-topo span:first-child {
+    display: none;
+  }
+
+  .hud-gargalo-texto {
+    font-size: 0.66rem;
+    padding: 3px 7px;
+  }
+
+  .hud-gargalo-linha {
+    height: 18px;
+  }
+
+  .info-ponto div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .cartao-ponto {
+    padding: 18px 16px 16px 20px;
+  }
+}
+
+
+/* ---------- 13. Movimento reduzido (acessibilidade) ----------
+   Se a pessoa pediu ao sistema para reduzir animações, desligamos todas. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-texto > *,
+  .hero-arte,
+  .traco,
+  .onda,
+  .lista-pontes li,
+  .estado-icone,
+  .detalhes-conteudo,
+  .cartao-ponto {
+    animation: none;
+  }
+
+  .botao-ponte,
+  .botao-ponte::before,
+  .indicador,
+  .cartao-ponto,
+  .botao-rotas,
+  .seta,
+  .area-rotas,
+  .area-rotas-conteudo {
+    transition: none;
+  }
+}
+
+
+/* =============================================================
+   14. REPRESENTAÇÃO ILUSTRATIVA DA PONTE (CA06)
+   ============================================================= */
+.esquema {
+  margin: 24px 0 0;
+}
+
+.esquema-cena {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse 50% 90% at 50% 10%, rgba(34, 211, 238, 0.16), transparent 70%),
+    linear-gradient(180deg, #071d33, #0c2f4d);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 18px 40px -24px rgba(6, 24, 43, 0.6);
+}
+
+/* Nome dos bairros de cada lado */
+.margem {
+  position: absolute;
+  top: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.margem::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ciano);
+}
+
+.margem-inicio {
+  left: 16px;
+}
+
+.margem-fim {
+  right: 16px;
+}
+
+/* Terra firme nas duas margens */
+.terra {
+  position: absolute;
+  top: 120px;
+  bottom: 0;
+  z-index: 1;
+  width: 9%;
+  background: linear-gradient(180deg, #24506f, #173a55);
+  border-top: 3px solid #2f6a91;
+}
+
+.terra-inicio {
+  left: 0;
+  border-top-right-radius: 10px;
+}
+
+.terra-fim {
+  right: 0;
+  border-top-left-radius: 10px;
+}
+
+/* Arco da ponte (desenhado na tela) */
+.esquema-arco {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 48px;
+  z-index: 1;
+  width: 82%;
+  height: 74px;
+  overflow: visible;
+  filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.5));
+}
+
+.esquema-arco path {
+  fill: none;
+  stroke: #67e8f9;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: desenhar 1000ms var(--ease-in-out) both;
+  animation-delay: 150ms;
+}
+
+.esquema-arco .pendurais {
+  stroke-width: 1.5;
+  opacity: 0.55;
+  animation-duration: 700ms;
+  animation-delay: 800ms;
+}
+
+/* Pista da ponte: cresce da esquerda para a direita */
+.esquema-tabuleiro {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 118px;
+  z-index: 2;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #67e8f9, #60a5fa);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.5);
+  transform-origin: left;
+  animation: crescer 800ms var(--ease-out) both;
+}
+
+/* Rio com ondas se mexendo devagar */
+.esquema-rio {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 124px;
+  bottom: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0f4c75, #0a3150);
+}
+
+.onda-rio {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 200%;
+  height: 26px;
+  fill: rgba(255, 255, 255, 0.07);
+  animation: mar 30s linear infinite;
+}
+
+.onda-rio-2 {
+  top: 28px;
+  opacity: 0.6;
+  animation-duration: 44s;
+  animation-direction: reverse;
+}
+
+/* Marcadores numerados dos pontos críticos */
+.marcador {
+  position: absolute;
+  top: 120px;
+  left: calc(9% + var(--pos) * 0.82%);
+  z-index: 3;
+  translate: -50% -100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  animation: cair 650ms cubic-bezier(0.34, 1.45, 0.64, 1) both;
+  animation-delay: calc(700ms + var(--i) * 150ms);
+}
+
+/* "Haste" que liga o número à pista */
+.marcador::after {
+  content: "";
+  width: 2px;
+  height: 12px;
+  background: var(--cor);
+}
+
+.marcador-pino {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--cor);
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.14),
+    0 6px 18px -4px var(--cor);
+  transition:
+    transform 250ms var(--ease-out),
+    box-shadow 250ms ease;
+}
+
+.marcador:focus-visible {
+  outline: none;
+}
+
+.marcador:focus-visible .marcador-pino {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.marcador:hover .marcador-pino,
+.marcador:focus-visible .marcador-pino,
+.marcador.realce .marcador-pino {
+  transform: scale(1.18);
+  box-shadow:
+    0 0 0 6px rgba(255, 255, 255, 0.22),
+    0 8px 24px -4px var(--cor);
+}
+
+/* Etiqueta com o nome do ponto (aparece ao passar o mouse) */
+.marcador-nome {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--texto);
+  background: #fff;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition:
+    opacity 150ms ease,
+    transform 200ms var(--ease-out);
+}
+
+.lado-inicio .marcador-nome {
+  left: -6px;
+}
+
+.lado-fim .marcador-nome {
+  right: -6px;
+}
+
+.marcador:hover .marcador-nome,
+.marcador:focus-visible .marcador-nome,
+.marcador.realce .marcador-nome {
+  opacity: 1;
+  transform: none;
+}
+
+.esquema figcaption {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: var(--texto-fraco);
+}
+
+
+/* =============================================================
+   15. RESUMO POR NÍVEL (barra de distribuição)
+   ============================================================= */
+.resumo {
+  margin-top: 20px;
+}
+
+.distribuicao {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eef2f7;
+}
+
+.distribuicao span {
+  background: var(--cor);
+  transform-origin: left;
+  animation: crescer 700ms var(--ease-out) both;
+  animation-delay: calc(400ms + var(--i) * 150ms);
+}
+
+.resumo .resumo-niveis {
+  margin: 0;
+}
+
+
+/* =============================================================
+   16. EFEITOS NOS CARTÕES
+   ============================================================= */
+.titulo-ponto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cabecalho-ponto .titulo-ponto h4 {
+  margin: 0;
+}
+
+/* Número do ponto (o mesmo do marcador no desenho) */
+.numero-ponto {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--cor);
+  box-shadow: 0 4px 10px -4px var(--cor);
+}
+
+/* Texto escuro no amarelo, para dar contraste */
+[data-nivel="medio"] .marcador-pino,
+[data-nivel="medio"] .numero-ponto {
+  color: #422006;
+}
+
+/* Brilho que segue o mouse (posição vem do app.js) */
+.cartao-ponto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(420px circle at var(--x, 50%) var(--y, 0%), rgba(37, 99, 235, 0.07), transparent 45%);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cartao-ponto:hover::after {
+    opacity: 1;
+  }
+}
+
+.cartao-ponto:focus {
+  outline: none;
+}
+
+/* Destaque ao chegar no cartão clicando no marcador */
+.cartao-ponto.destacado {
+  animation: destacar 1400ms var(--ease-out);
+}
+
+
+/* =============================================================
+   17. ROTAS: o trajeto é "traçado" ao abrir
+   ============================================================= */
+.rota {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 200ms ease,
+    transform 300ms var(--ease-out);
+}
+
+.area-rotas.aberta .rota {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i) * 90ms + 60ms);
+}
+
+.trajeto-linha {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms ease;
+}
+
+.area-rotas.aberta .trajeto-linha {
+  transform: scaleX(1);
+  transition: transform 550ms var(--ease-out);
+  transition-delay: calc(var(--i) * 90ms + 220ms);
+}
+
+.trajeto-ponto.destino::before {
+  transform: scale(0);
+  transition: transform 150ms ease;
+}
+
+.area-rotas.aberta .trajeto-ponto.destino::before {
+  transform: scale(1);
+  transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-delay: calc(var(--i) * 90ms + 650ms);
+}
+
+
+/* ---------- Novas animações ---------- */
+
+/* Barra ou pista que cresce da esquerda para a direita */
+@keyframes crescer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Marcador "caindo" no lugar */
+@keyframes cair {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Contorno azul que acende e apaga */
+@keyframes destacar {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+  }
+  15% {
+    box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.28);
+    border-color: #93b8f5;
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+  }
+}
+
+
+/* ---------- Movimento reduzido para as partes novas ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .esquema-arco path,
+  .esquema-tabuleiro,
+  .onda-rio,
+  .marcador,
+  .distribuicao span,
+  .cartao-ponto.destacado {
+    animation: none;
+  }
+
+  .marcador-pino,
+  .marcador-nome,
+  .cartao-ponto::after,
+  .rota,
+  .area-rotas.aberta .rota,
+  .trajeto-linha,
+  .area-rotas.aberta .trajeto-linha,
+  .trajeto-ponto.destino::before,
+  .area-rotas.aberta .trajeto-ponto.destino::before {
+    transition: none;
+  }
+}
+
+
+/* =============================================================
+   18. FILTRO POR NÍVEL (v0.2 / RF08)
+   ============================================================= */
+.filtro {
+  padding: 0 8px 14px;
+}
+
+.filtro-rotulo {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--texto-fraco);
+}
+
+.filtro-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.chip-filtro:active {
+  transform: scale(0.96);
+}
+
+.chip-filtro .barras {
+  color: var(--cor-texto);
+}
+
+/* Número de pontes em cada opção */
+.chip-qtd {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-align: center;
+  background: #eef2f7;
+}
+
+/* Opção escolhida: usa a cor do nível (cor + barras + texto, não só cor) */
+.chip-filtro[aria-pressed="true"] {
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+  border-color: var(--cor);
+}
+
+.chip-filtro[aria-pressed="true"] .chip-qtd {
+  color: #fff;
+  background: var(--cor-texto);
+}
+
+/* "Todos" escolhido: azul-marinho da marca */
+.chip-filtro[data-filtro="todos"][aria-pressed="true"] {
+  color: #fff;
+  background: var(--marinho);
+  border-color: var(--marinho);
+}
+
+.chip-filtro[data-filtro="todos"][aria-pressed="true"] .chip-qtd {
+  color: var(--marinho);
+  background: #fff;
+}
+
+/* Ao trocar o filtro, a lista entra logo (sem o atraso da abertura da página) */
+.lista-pontes.refiltrada li {
+  animation-delay: calc(var(--i) * 40ms);
+}
+
+/* Faixa "Filtro: nível alto. Mostrando 1 de 2..." acima dos cartões */
+.aviso-filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+}
+
+.aviso-filtro-texto {
+  flex: 1 1 220px;
+}
+
+.limpar-filtro {
+  padding: 4px 12px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip-filtro:hover {
+    border-color: var(--borda-forte);
+    background: #f5f8fc;
+  }
+
+  .chip-filtro[aria-pressed="true"]:hover {
+    background: var(--cor-fundo);
+    border-color: var(--cor);
+  }
+
+  .chip-filtro[data-filtro="todos"][aria-pressed="true"]:hover {
+    background: var(--marinho);
+  }
+
+  .limpar-filtro:hover {
+    background: rgba(255, 255, 255, 0.7);
+  }
+}
+
+@media (max-width: 900px) {
+  .filtro {
+    padding: 0 20px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip-filtro,
+  .limpar-filtro {
+    transition: none;
+  }
+}
+
+
+/* =============================================================
+   19. TELA INICIAL: RADAR E MOVIMENTO REDUZIDO DO TOPO
+   ============================================================= */
+
+/* Ondas de "radar" saindo do ícone da tela "Nenhuma ponte selecionada" */
+.estado-icone {
+  position: relative;
+}
+
+.estado-icone::before,
+.estado-icone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid rgba(37, 99, 235, 0.35);
+  animation: radar 3s var(--ease-out) infinite;
+}
+
+.estado-icone::after {
+  animation-delay: 1.5s;
+}
+
+@keyframes radar {
+  from { transform: scale(1); opacity: 0.9; }
+  to   { transform: scale(1.75); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra,
+  .aurora,
+  .piso-linhas,
+  .palavra,
+  .hud-topo,
+  .hud-gargalo,
+  .hud-legenda,
+  .estado-icone::before,
+  .estado-icone::after {
+    animation: none;
+  }
+
+  .pulso,
+  .estado-icone::before,
+  .estado-icone::after {
+    display: none;
+  }
+
+  .palco,
+  .botao-principal,
+  .botao-seta {
+    transition: none;
+  }
+}
+
+
+/* =============================================================
+   20. ANIMAÇÕES DA ÁREA DE DETALHES
+   ============================================================= */
+
+/* Fundo que desliza até a ponte escolhida (criado pelo animacoes.js) */
+.lista-pontes {
+  position: relative;
+  z-index: 1;
+}
+
+.destaque-ponte {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 14px;
+  background: var(--azul-claro);
+  border: 1px solid #cfe1fb;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 560ms cubic-bezier(0.34, 1.25, 0.64, 1),
+    height 320ms var(--ease-out),
+    opacity 200ms ease;
+}
+
+/* A barrinha azul da esquerda vai junto com o fundo */
+.destaque-ponte::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 16px;
+  bottom: 16px;
+  width: 4px;
+  border-radius: 4px;
+  background: linear-gradient(var(--ciano), var(--azul));
+}
+
+.destaque-ponte.visivel {
+  opacity: 1;
+}
+
+.destaque-ponte.sem-deslizar {
+  transition: opacity 200ms ease;
+}
+
+/* Com o fundo deslizante, o botão escolhido fica transparente */
+.com-destaque .botao-ponte.ativo,
+.com-destaque .botao-ponte.ativo:hover {
+  background: transparent;
+  border-color: transparent;
+}
+
+.com-destaque .botao-ponte.ativo::before {
+  transform: scaleY(0);
+}
+
+/* Cabeçalho da ponte: cada linha entra um pouco depois da outra */
+.detalhes-topo > * {
+  animation: subir 520ms var(--ease-out) both;
+}
+
+.detalhes-topo > :nth-child(2) { animation-delay: 60ms; }
+.detalhes-topo > :nth-child(3) { animation-delay: 120ms; }
+.detalhes-topo > :nth-child(4) { animation-delay: 180ms; }
+
+/* Carros passando no desenho da ponte (animacoes.js) */
+.esquema-trafego {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Onda saindo dos marcadores de nível alto e médio */
+.marcador-pino {
+  position: relative;
+}
+
+.marcador[data-nivel="alto"] .marcador-pino::after,
+.marcador[data-nivel="medio"] .marcador-pino::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--cor);
+  opacity: 0;
+  animation: onda-marcador 1.6s var(--ease-out) infinite;
+  animation-delay: calc(1.4s + var(--i) * 150ms);
+}
+
+.marcador[data-nivel="medio"] .marcador-pino::after {
+  animation-duration: 2.6s;
+}
+
+/* Resumo por nível: as etiquetas entram uma depois da outra */
+.resumo-item {
+  animation: subir 420ms var(--ease-out) both;
+}
+
+.resumo-item:nth-child(1) { animation-delay: 450ms; }
+.resumo-item:nth-child(2) { animation-delay: 520ms; }
+.resumo-item:nth-child(3) { animation-delay: 590ms; }
+
+/* Cartões: a faixa colorida desce, o número "salta" e as barras do nível sobem */
+.cartao-ponto::before {
+  transform-origin: top;
+  animation: faixa-desce 600ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 70ms + 250ms);
+}
+
+.numero-ponto {
+  animation: saltar 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--i) * 70ms + 300ms);
+}
+
+.cartao-ponto .nivel .barras i {
+  transform-origin: bottom;
+  animation: barra-sobe 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.cartao-ponto .nivel .barras i:nth-child(1) { animation-delay: calc(var(--i) * 70ms + 400ms); }
+.cartao-ponto .nivel .barras i:nth-child(2) { animation-delay: calc(var(--i) * 70ms + 470ms); }
+.cartao-ponto .nivel .barras i:nth-child(3) { animation-delay: calc(var(--i) * 70ms + 540ms); }
+
+/* Botão do filtro "aperta" quando é escolhido */
+.chip-filtro[aria-pressed="true"] {
+  animation: apertar 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes onda-marcador {
+  from { transform: scale(1); opacity: 0.9; }
+  to   { transform: scale(2.2); opacity: 0; }
+}
+
+@keyframes faixa-desce {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+@keyframes saltar {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+
+@keyframes barra-sobe {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+@keyframes apertar {
+  0%   { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detalhes-topo > *,
+  .resumo-item,
+  .cartao-ponto::before,
+  .numero-ponto,
+  .cartao-ponto .nivel .barras i,
+  .chip-filtro[aria-pressed="true"] {
+    animation: none;
+  }
+
+  .marcador-pino::after {
+    display: none;
+  }
+}

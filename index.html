@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Consulte os pontos críticos de congestionamento nas pontes do Recife e as rotas alternativas cadastradas.">
+  <meta name="theme-color" content="#06182b">
+  <title>Pontes Sem Gargalos</title>
+
+  <!-- Ícone da aba: um arco de ponte -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2306182b'/><path d='M5 21 Q16 3 27 21' stroke='%2322d3ee' stroke-width='2.5' fill='none'/><path d='M3 21h26' stroke='%2360a5fa' stroke-width='2.5'/></svg>">
+
+  <!-- Fonte Nunito (sem internet, o navegador usa uma fonte padrão) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===================== TOPO (HERO) ===================== -->
+  <header class="hero" id="topo">
+
+    <!-- Fundo animado: auroras, grade, "chão" em perspectiva e luz do mouse (só decoração) -->
+    <div class="hero-fundo" aria-hidden="true">
+      <div class="aurora aurora-1"></div>
+      <div class="aurora aurora-2"></div>
+      <div class="hero-grade"></div>
+      <div class="hero-piso">
+        <div class="piso-plano">
+          <div class="piso-linhas"></div>
+        </div>
+      </div>
+      <div class="hero-luz"></div>
+      <div class="hero-ruido"></div>
+    </div>
+
+    <!-- Barra do topo -->
+    <nav class="barra" aria-label="Topo">
+      <a class="marca" href="#topo">
+        <span class="marca-icone" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" stroke-linecap="round">
+            <path d="M5 21 Q16 4 27 21" stroke="url(#marca-cor)" stroke-width="2.6"/>
+            <path d="M3 21h26" stroke="url(#marca-cor)" stroke-width="2.6"/>
+            <path d="M11 14.5V21M16 12.5V21M21 14.5V21" stroke="url(#marca-cor)" stroke-width="1.6"/>
+            <defs>
+              <linearGradient id="marca-cor" x1="0" y1="0" x2="32" y2="0" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#67e8f9"/>
+                <stop offset="1" stop-color="#60a5fa"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="marca-nome">Pontes <strong>Sem Gargalos</strong></span>
+      </a>
+
+      <div class="barra-direita">
+        <!-- RN07: reforça que os dados não são em tempo real -->
+        <span class="pilula pilula-dados">
+          <span class="pilula-ponto" aria-hidden="true"></span>
+          Dados simulados
+        </span>
+        <span class="pilula pilula-versao">v0.2</span>
+      </div>
+    </nav>
+
+    <div class="hero-conteudo">
+      <div class="hero-texto">
+        <p class="sobretitulo" style="--i: 0">Mobilidade urbana no Recife</p>
+
+        <h1>
+          <span class="linha"><span class="palavra" style="--i: 1">Pontes</span></span>
+          <span class="linha">
+            <span class="palavra destaque" style="--i: 2">Sem</span>
+            <span class="palavra destaque" style="--i: 3">Gargalos</span>
+          </span>
+        </h1>
+
+        <p class="subtitulo" style="--i: 4">
+          Consulte os pontos críticos de congestionamento nas pontes do Recife
+          e descubra as rotas alternativas cadastradas para planejar melhor o seu trajeto.
+        </p>
+
+        <!-- Botões principais -->
+        <div class="acoes" style="--i: 5">
+          <a href="#painel-pontes" class="botao-principal" id="botao-consultar">
+            <span class="botao-principal-texto">Consultar pontes</span>
+            <svg class="icone botao-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+          <button type="button" class="botao-secundario" id="botao-ver-alto" data-nivel="alto">
+            <span class="barras" aria-hidden="true"><i></i><i></i><i></i></span>
+            Ver pontos de nível alto
+          </button>
+        </div>
+
+        <!-- Números gerais (preenchidos pelo app.js) -->
+        <dl class="estatisticas" style="--i: 6">
+          <div class="estatistica" style="--j: 0">
+            <svg class="estatistica-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 16 Q12 4 21 16"/><path d="M2 16h20"/><path d="M8 11.5V16M12 10V16M16 11.5V16"/></svg>
+            <dt>Pontes</dt>
+            <dd id="total-pontes">0</dd>
+          </div>
+          <div class="estatistica" style="--j: 1">
+            <svg class="estatistica-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <dt>Pontos críticos</dt>
+            <dd id="total-pontos">0</dd>
+          </div>
+          <div class="estatistica" style="--j: 2">
+            <svg class="estatistica-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+            <dt>Rotas alternativas</dt>
+            <dd id="total-rotas">0</dd>
+          </div>
+        </dl>
+
+        <!-- RN07 / CA09: deixar claro que os dados não são de trânsito em tempo real -->
+        <p class="aviso" role="note" style="--i: 7">
+          <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>
+            <strong>Atenção:</strong> os dados exibidos são simulados e servem apenas como exemplo.
+            Não são informações de trânsito em tempo real.
+          </span>
+        </p>
+      </div>
+
+      <!-- Desenho da ponte com o tráfego animado (só decoração) -->
+      <div class="hero-arte" aria-hidden="true">
+        <div class="palco">
+          <div class="hud-topo">
+            <span>Rio Capibaribe</span>
+            <span>Ilustração com tráfego simulado</span>
+          </div>
+
+          <div class="palco-cena">
+            <svg class="ponte-svg" viewBox="0 0 600 210">
+              <defs>
+                <linearGradient id="cor-ponte" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0">
+                  <stop offset="0" stop-color="#67e8f9"/>
+                  <stop offset="1" stop-color="#60a5fa"/>
+                </linearGradient>
+                <linearGradient id="cor-reflexo" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+                  <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                </linearGradient>
+                <mask id="mascara-reflexo">
+                  <rect x="0" y="112" width="600" height="98" fill="url(#cor-reflexo)"/>
+                </mask>
+              </defs>
+
+              <g id="desenho-ponte" fill="none" stroke="url(#cor-ponte)" stroke-linecap="round">
+                <path class="traco pilar" pathLength="1" stroke-width="6" d="M60 110 V150"/>
+                <path class="traco pilar" pathLength="1" stroke-width="6" d="M540 110 V150"/>
+                <path class="traco tabuleiro" pathLength="1" stroke-width="5" d="M20 110 H580"/>
+                <path class="traco arco" pathLength="1" stroke-width="4" d="M60 110 Q300 -10 540 110"/>
+                <path class="traco pendural" style="--i: 0" pathLength="1" stroke-width="2" d="M120 84 V110"/>
+                <path class="traco pendural" style="--i: 1" pathLength="1" stroke-width="2" d="M180 65 V110"/>
+                <path class="traco pendural" style="--i: 2" pathLength="1" stroke-width="2" d="M240 54 V110"/>
+                <path class="traco pendural" style="--i: 3" pathLength="1" stroke-width="2" d="M300 50 V110"/>
+                <path class="traco pendural" style="--i: 4" pathLength="1" stroke-width="2" d="M360 54 V110"/>
+                <path class="traco pendural" style="--i: 5" pathLength="1" stroke-width="2" d="M420 65 V110"/>
+                <path class="traco pendural" style="--i: 6" pathLength="1" stroke-width="2" d="M480 84 V110"/>
+              </g>
+
+              <!-- Pulsos de luz que correm pelo arco depois que a ponte é desenhada -->
+              <g class="pulsos" fill="none" stroke-linecap="round">
+                <path class="pulso" pathLength="1" d="M60 110 Q300 -10 540 110"/>
+                <path class="pulso pulso-2" pathLength="1" d="M540 110 Q300 -10 60 110"/>
+              </g>
+
+              <!-- Reflexo da ponte no rio -->
+              <g mask="url(#mascara-reflexo)">
+                <use href="#desenho-ponte" transform="translate(0 222) scale(1 -1)"/>
+              </g>
+            </svg>
+
+            <!-- Carros (luzes) atravessando a ponte: desenhados pelo animacoes.js -->
+            <canvas id="trafego" class="trafego"></canvas>
+
+            <!-- Etiqueta do gargalo no desenho -->
+            <div class="hud-gargalo">
+              <span class="hud-gargalo-texto">Gargalo (exemplo)</span>
+              <span class="hud-gargalo-linha"></span>
+            </div>
+          </div>
+
+          <ul class="hud-legenda">
+            <li><span></span>Fluxo livre</li>
+            <li><span></span>Lento</li>
+            <li><span></span>Parado</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ondas do rio na parte de baixo do topo (só decoração) -->
+    <div class="ondas" aria-hidden="true">
+      <svg class="onda onda-tras" viewBox="0 0 2880 80" preserveAspectRatio="none">
+        <path d="M0 40 Q180 0 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V80 H0 Z"/>
+      </svg>
+      <svg class="onda onda-frente" viewBox="0 0 2880 80" preserveAspectRatio="none">
+        <path d="M0 48 Q180 18 360 48 T720 48 T1080 48 T1440 48 T1800 48 T2160 48 T2520 48 T2880 48 V80 H0 Z"/>
+      </svg>
+    </div>
+  </header>
+
+  <!-- ===================== CONTEÚDO ===================== -->
+  <main class="conteudo">
+
+    <!-- RF01: lista de pontes cadastradas -->
+    <section class="painel painel-pontes" id="painel-pontes" aria-labelledby="titulo-pontes">
+      <div class="painel-cabecalho">
+        <h2 id="titulo-pontes">Pontes cadastradas</h2>
+        <p class="dica">Selecione uma ponte para ver os detalhes.</p>
+      </div>
+
+      <!-- v0.2 / RF08: filtro por nível de congestionamento (botões criados pelo app.js) -->
+      <div class="filtro">
+        <span id="rotulo-filtro" class="filtro-rotulo">Filtrar por nível</span>
+        <div id="filtro-niveis" class="filtro-opcoes" role="group" aria-labelledby="rotulo-filtro"></div>
+      </div>
+
+      <ul id="lista-pontes" class="lista-pontes" aria-live="polite"></ul>
+    </section>
+
+    <!-- RF02 a RF07: detalhes da ponte selecionada -->
+    <section class="painel painel-detalhes" aria-live="polite">
+      <div id="detalhes-ponte">
+        <div class="estado-inicial">
+          <div class="estado-icone" aria-hidden="true">
+            <svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+              <path d="M8 30 Q32 -2 56 30"/>
+              <path d="M2 30 H62"/>
+              <path d="M20 19 V30 M32 14 V30 M44 19 V30" stroke-width="2"/>
+            </svg>
+          </div>
+          <p class="estado-titulo">Nenhuma ponte selecionada</p>
+          <p>Escolha uma ponte na lista para consultar os pontos críticos e as rotas alternativas.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Pontes Sem Gargalos, versão 0.2</p>
+    <p>Fundamentos de Programação, ADM Tech, CESAR School</p>
+  </footer>
+
+  <!-- Primeiro os dados, depois a lógica que usa esses dados -->
+  <script src="js/dados.js"></script>
+  <script src="js/app.js"></script>
+  <!-- Animações (só visual, não mexe nos dados) -->
+  <script src="js/animacoes.js"></script>
+</body>
+</html>
